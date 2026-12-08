@@ -6,8 +6,9 @@
 
   const WA_NUMBER = "6281385018993";
 
-  /* TEMPELKAN API KEY GRATIS DARI GOOGLE AI STUDIO DI BAWAH INI: */
- const GEMINI_API_KEY = (window.SARA_CONFIG && window.SARA_CONFIG.GEMINI_API_KEY) || "";
+  /* API Key diambil dari config.js lokal (aman tidak terunggah ke GitHub) */
+  const GEMINI_API_KEY =
+    (window.SARA_CONFIG && window.SARA_CONFIG.GEMINI_API_KEY) || "";
 
   /* 1. Tahun Dinamis Footer & Min Date Form Reservasi */
   const currentYearEl = document.getElementById("currentYear");
@@ -327,7 +328,8 @@ DATA RESMI SARA PROJECT:
         {
           type: "wa",
           label: "Tanya Jadwal Wedding via WA",
-          waText: "Halo Sara Project, saya ingin konsultasi Paket Cinematic Pro (Rp 6.500.000) untuk acara Wedding."
+          waText:
+            "Halo Sara Project, saya ingin konsultasi Paket Cinematic Pro (Rp 6.500.000) untuk acara Wedding."
         }
       ];
     }
@@ -350,7 +352,8 @@ DATA RESMI SARA PROJECT:
         {
           type: "wa",
           label: "Cek Slot Standard via WA",
-          waText: "Halo Sara Project, saya tertarik dengan Paket Standard (Rp 3.200.000). Boleh cek ketersediaan jadwal?"
+          waText:
+            "Halo Sara Project, saya tertarik dengan Paket Standard (Rp 3.200.000). Boleh cek ketersediaan jadwal?"
         }
       ];
     }
@@ -403,7 +406,8 @@ DATA RESMI SARA PROJECT:
       {
         type: "wa",
         label: "Konsultasi Langsung via WA",
-        waText: "Halo Sara Project, saya ingin konsultasi paket foto dan video untuk acara saya."
+        waText:
+          "Halo Sara Project, saya ingin konsultasi paket foto dan video untuk acara saya."
       }
     ];
   };
@@ -501,7 +505,7 @@ DATA RESMI SARA PROJECT:
     }
   };
 
-  /* Lapis 1: Google Gemini API Free Tier (gemini-2.5-flash) */
+  /* Lapis 1: Google Gemini API Free Tier (jika config.js tersedia) */
   const askGeminiFreeApi = async (userPrompt) => {
     const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
     const contents = [
@@ -540,32 +544,7 @@ DATA RESMI SARA PROJECT:
     throw new Error("Gemini API unavailable");
   };
 
-  /* Lapis 2: Puter.js Free Serverless AI */
-  const askPuterFreeAi = async (userPrompt) => {
-    if (window.location.protocol === "file:") {
-      throw new Error("Local file protocol");
-    }
-    if (!window.puter || !window.puter.ai || typeof window.puter.ai.chat !== "function") {
-      throw new Error("Puter SDK not ready");
-    }
-
-    const messages = [
-      { role: "system", content: SARA_SYSTEM_PROMPT },
-      ...chatHistory.slice(-6),
-      { role: "user", content: userPrompt }
-    ];
-
-    const res = await window.puter.ai.chat(messages);
-    const text =
-      typeof res === "string"
-        ? res
-        : res?.message?.content || res?.text || "";
-
-    if (!text) throw new Error("Empty Puter response");
-    return text;
-  };
-
-  /* Lapis 3: Smart Offline Fallback (Menangani Pertanyaan Umum & Random Tetap Satu Arah) */
+  /* Lapis 2: Smart Assistant Offline Fallback (Langsung Aktif Tanpa Login Pihak Ketiga) */
   const generateOfflineFallback = (rawQuery) => {
     const q = rawQuery.toLowerCase();
 
@@ -578,44 +557,65 @@ DATA RESMI SARA PROJECT:
       q.includes("promo")
     ) {
       return `Berikut penawaran paket terbaik dari <strong>Sara Project</strong> untuk mengabadikan momen Anda:<br>
-      • <strong>Paket Basic (Rp 1.500.000):</strong> 3 jam di 1 lokasi, 50 foto edit + 1 video vertikal Reels/TikTok.<br>
-      • <strong>Paket Standard — Terfavorit (Rp 3.200.000):</strong> 6 jam (2 lokasi), 120 foto edit + video sinematik 4K/FHD &amp; Flashdisk.<br>
-      • <strong>Paket Cinematic Pro (Rp 6.500.000):</strong> Full day 10 jam, 4 kru + Pilot Drone bersertifikat, unlimited foto + Photobook &amp; opsi Same-Day Edit.<br><br>
+- <strong>Paket Basic (Rp 1.500.000):</strong> 3 jam di 1 lokasi, 50 foto edit + 1 video vertikal Reels/TikTok.<br>
+- <strong>Paket Standard — Terfavorit (Rp 3.200.000):</strong> 6 jam (2 lokasi), 120 foto edit + video sinematik 4K/FHD &amp; Flashdisk.<br>
+- <strong>Paket Cinematic Pro (Rp 6.500.000):</strong> Full day 10 jam, 4 kru + Pilot Drone bersertifikat, unlimited foto + Photobook &amp; opsi Same-Day Edit.<br><br>
       Semua sesi di kota utama <strong>gratis biaya transportasi</strong>. Mau saya bantu cek jadwal acara Anda?`;
     }
 
-    if (q.includes("wedding") || q.includes("nikah") || q.includes("pernikahan") || q.includes("akad")) {
+    if (
+      q.includes("wedding") ||
+      q.includes("nikah") ||
+      q.includes("pernikahan") ||
+      q.includes("akad")
+    ) {
       return `Untuk acara <strong>Wedding / Pernikahan</strong>, rekomendasi terbaik kami adalah <strong>Paket Cinematic Pro — Rp 6.500.000</strong>:<br>
-      • Liputan Full Day hingga 10 jam kerja<br>
-      • 2 Fotografer, 2 Videografer &amp; 1 Pilot Drone bersertifikat<br>
-      • Unlimited foto edit + Photobook Magazine cetak eksklusif<br>
-      • Video utama 4K (5–10 menit) + 2 Reels/TikTok &amp; opsi <strong>Same-Day Edit</strong>`;
+- Liputan Full Day hingga 10 jam kerja<br>
+- 2 Fotografer, 2 Videografer &amp; 1 Pilot Drone bersertifikat<br>
+- Unlimited foto edit + Photobook Magazine cetak eksklusif<br>
+- Video utama 4K (5–10 menit) + 2 Reels/TikTok &amp; opsi <strong>Same-Day Edit</strong>`;
     }
 
-    if (q.includes("prewed") || q.includes("pre-wed") || q.includes("lamaran") || q.includes("event")) {
+    if (
+      q.includes("prewed") ||
+      q.includes("pre-wed") ||
+      q.includes("lamaran") ||
+      q.includes("event")
+    ) {
       return `Untuk <strong>Pre-wedding, Lamaran, atau Event</strong>, pilihan terfavorit klien adalah <strong>Paket Standard — Rp 3.200.000</strong>:<br>
-      • Durasi hingga 6 jam (fleksibel sampai 2 lokasi)<br>
-      • 1 Fotografer, 1 Videografer &amp; 1 Asisten Lighting<br>
-      • 120 foto edit detail + Video sinematik 2–3 menit (4K/Full HD) &amp; teaser<br>
-      • Sudah termasuk Gimbal, Portable Lighting &amp; Flashdisk eksklusif`;
+- Durasi hingga 6 jam (fleksibel sampai 2 lokasi)<br>
+- 1 Fotografer, 1 Videografer &amp; 1 Asisten Lighting<br>
+- 120 foto edit detail + Video sinematik 2–3 menit (4K/Full HD) &amp; teaser<br>
+- Sudah termasuk Gimbal, Portable Lighting &amp; Flashdisk eksklusif`;
     }
 
-    if (q.includes("wisuda") || q.includes("ultah") || q.includes("ulang tahun") || q.includes("basic")) {
+    if (
+      q.includes("wisuda") ||
+      q.includes("ultah") ||
+      q.includes("ulang tahun") ||
+      q.includes("basic")
+    ) {
       return `Untuk <strong>Wisuda, Ulang Tahun, atau Sesi Singkat</strong>, kami sarankan <strong>Paket Basic — Rp 1.500.000</strong>:<br>
-      • Durasi maksimal 3 jam di 1 lokasi (1 Fotografer &amp; 1 Videografer)<br>
-      • 50 foto color grading resolusi tinggi + seluruh file original<br>
-      • 1 video highlight vertikal (Reels/TikTok) 30–60 detik, selesai 3–4 hari kerja`;
+- Durasi maksimal 3 jam di 1 lokasi (1 Fotografer &amp; 1 Videografer)<br>
+- 50 foto color grading resolusi tinggi + seluruh file original<br>
+- 1 video highlight vertikal (Reels/TikTok) 30–60 detik, selesai 3–4 hari kerja`;
     }
 
     if (q.includes("drone") || q.includes("udara") || q.includes("alat")) {
       return `Layanan <strong>aerial drone dengan pilot bersertifikat</strong> sudah termasuk di dalam <strong>Paket Cinematic Pro (Rp 6.500.000)</strong>, atau bisa ditambahkan sebagai <em>add-on</em> di Paket Basic maupun Standard.`;
     }
 
-    if (q.includes("booking") || q.includes("dp") || q.includes("jadwal") || q.includes("revisi") || q.includes("reschedule")) {
+    if (
+      q.includes("booking") ||
+      q.includes("dp") ||
+      q.includes("jadwal") ||
+      q.includes("revisi") ||
+      q.includes("reschedule")
+    ) {
       return `<strong>Alur Reservasi Sara Project:</strong><br>
-      • Setelah tanggal dikonfirmasi tersedia, jadwal dikunci dengan <strong>DP 30%–50%</strong>.<br>
-      • Foto selesai <strong>3–4 hari kerja</strong>, video <strong>5–10 hari kerja</strong>.<br>
-      • Gratis revisi hingga 2x dan gratis <em>reschedule</em> maksimal H-7 selama tanggal pengganti tersedia.`;
+- Setelah tanggal dikonfirmasi tersedia, jadwal dikunci dengan <strong>DP 30%–50%</strong>.<br>
+- Foto selesai <strong>3–4 hari kerja</strong>, video <strong>5–10 hari kerja</strong>.<br>
+- Gratis revisi hingga 2x dan gratis <em>reschedule</em> maksimal H-7 selama tanggal pengganti tersedia.`;
     }
 
     /* Respons untuk pertanyaan random / santai tetap mengarah satu arah ke Sara Project */
@@ -661,9 +661,9 @@ DATA RESMI SARA PROJECT:
         replyHtml = formatAiMarkdown(plainReply);
         if (aiEngineLabel) aiEngineLabel.textContent = "Online • Gemini Free AI";
       } else {
-        plainReply = await askPuterFreeAi(trimmed);
-        replyHtml = formatAiMarkdown(plainReply);
-        if (aiEngineLabel) aiEngineLabel.textContent = "Online • Generative AI";
+        replyHtml = generateOfflineFallback(trimmed);
+        plainReply = replyHtml.replace(/<[^>]+>/g, " ");
+        if (aiEngineLabel) aiEngineLabel.textContent = "Online • Smart Assistant";
       }
     } catch (_err) {
       replyHtml = generateOfflineFallback(trimmed);
